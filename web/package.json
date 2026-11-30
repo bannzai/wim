@@ -8,7 +8,7 @@
     "test": "playwright test"
   },
   "devDependencies": {
-    "@bytecodealliance/jco": "1.41.0",
-    "@playwright/test": "^1.65.0"
+    "@bytecodealliance/jco": "1.42.0",
+    "@playwright/test": "^1.65.1"
   }
 }
