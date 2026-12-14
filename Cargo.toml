@@ -53,7 +53,7 @@ toml = "1.1"
 tokio = { version = "1.53", features = ["fs", "macros", "net", "rt-multi-thread", "sync", "time"] }
 tokio-tungstenite = "0.30"
 futures-util = "0.3"
-notify = "8.2"
+notify = "9.0"
 getrandom = "0.4"
 assert_cmd = "2.0"
 wat = "1.254"
