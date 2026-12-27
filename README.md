@@ -16,7 +16,7 @@ https://bannzai.github.io/wim/ で、`crates/wim-core` をそのまま Wasm に�
 
 ファイルは 2 通りの方法で開けて、どちらも `:w` で書き戻せます。1 つは手元で `wim serve --root .` を実行し、表示されたアドレスとトークンをページのフォームに入れてデーモン経由で開く方法で、デーモンが `--root` 配下のファイルを読み書きします。もう 1 つは File System Access API 対応ブラウザ (Chrome / Edge) で「ローカルファイルを開く」からファイルを選ぶ方法で、サーバーは要りません。
 
-main への push で GitHub Actions が Wasm をビルドして Pages へデプロイします。手元で動かすには wasm32 ターゲットの Rust と、Cargo.lock と同じバージョンの `wasm-bindgen-cli` が要ります:
+`202612.21.163000.web` の形の tag (`date '+%Y%m.%d.%H%M%S.web'`) を main のコミットに付けて push すると、GitHub Actions が Wasm をビルドして Pages へデプロイします。main へのマージだけでは公開されません。tag は、tag で配布する `.github/workflows/pages.yml` を含むコミット (main の先頭など) に付けます。GitHub Actions は tag のコミットにある workflow を読むため、それより前のコミットに付けた tag では配布が始まりません。前の版に戻すには `gh workflow run pages.yml --ref <前の tag>` を実行します。手元で動かすには wasm32 ターゲットの Rust と、Cargo.lock と同じバージョンの `wasm-bindgen-cli` が要ります:
 
 ```sh
 rustup target add wasm32-unknown-unknown
