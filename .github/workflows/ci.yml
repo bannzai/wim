@@ -32,6 +32,7 @@ jobs:
       # The vendored tree-sitter runtime and grammars are committed and served as they are, so
       # what is in the tree has to be what the script installed.
       - run: bash scripts/vendor-tree-sitter.sh --check
+      - run: bash scripts/test/test-check-release-ref.sh
 
   test:
     strategy:
