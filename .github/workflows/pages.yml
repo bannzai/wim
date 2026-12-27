@@ -16,8 +16,10 @@ permissions:
   id-token: write
 
 # A deploy that is already running finishes rather than being cancelled, so that the site is
-# never left half published. The group does not depend on the tag, so deploys queue up instead of
-# an older tag's run finishing after a newer one's and putting the older site back.
+# never left half published. The group does not depend on the tag, so two deploys never run at the
+# same time. Only one run waits in a group: a run still waiting when a newer tag or a rollback
+# arrives is cancelled and is not published
+# (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
 concurrency:
   group: pages
   cancel-in-progress: false

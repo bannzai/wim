@@ -13,27 +13,32 @@ work_dir=$(mktemp -d)
 
 # Makes a clone of the stand-in origin that can commit without the caller's git configuration.
 clone_origin() {
-    git clone -q "$work_dir/origin.git" "$1" 2>/dev/null
-    (
-        cd "$1" || exit 1
-        git config user.email test@example.com
-        git config user.name test
-        git config commit.gpgsign false
-    )
+    git clone -q "$work_dir/origin.git" "$1" 2>/dev/null &&
+        (
+            cd "$1" &&
+                git config user.email test@example.com &&
+                git config user.name test &&
+                git config commit.gpgsign false
+        )
 }
 
-git init -q --bare -b main "$work_dir/origin.git"
-clone_origin "$work_dir/repo"
-cd "$work_dir/repo" || exit 1
-git commit -q --allow-empty -m first
-git push -q origin HEAD:main
-main_sha=$(git rev-parse HEAD)
-
-# A commit that never reached main.
-git switch -q -c feature
-git commit -q --allow-empty -m feature
-feature_sha=$(git rev-parse HEAD)
-git switch -q main
+# A case run on a fixture that was not built would pass or fail for the wrong reason, so the
+# whole test stops when any step of the setup fails.
+git init -q --bare -b main "$work_dir/origin.git" &&
+    clone_origin "$work_dir/repo" &&
+    cd "$work_dir/repo" &&
+    git commit -q --allow-empty -m first &&
+    git push -q origin HEAD:main &&
+    main_sha=$(git rev-parse HEAD) &&
+    # A commit that never reached main.
+    git switch -q -c feature &&
+    git commit -q --allow-empty -m feature &&
+    feature_sha=$(git rev-parse HEAD) &&
+    git switch -q main ||
+    {
+        echo "FAIL could not build the fixture repositories"
+        exit 1
+    }
 
 failed=0
 
@@ -60,15 +65,16 @@ expect 1 "tag of another form" tag v1.0.0.web "$main_sha"
 expect 1 "tag with text after .web" tag 202612.21.163000.webx "$main_sha"
 
 # Moves main on origin through another clone, which leaves the first clone's origin/main behind,
-# and prints the commit main now points at.
+# and prints the commit main now points at. Prints nothing when any step fails, so that the case
+# using the result fails instead of passing on a commit the first clone already has.
 advance_origin_main() {
-    clone_origin "$work_dir/other"
-    (
-        cd "$work_dir/other" || exit 1
-        git commit -q --allow-empty -m newer
-        git push -q origin HEAD:main
-        git rev-parse HEAD
-    )
+    clone_origin "$work_dir/other" &&
+        (
+            cd "$work_dir/other" &&
+                git commit -q --allow-empty -m newer &&
+                git push -q origin HEAD:main &&
+                git rev-parse HEAD
+        )
 }
 
 expect 0 "commit of main that the local origin/main does not have yet" \
