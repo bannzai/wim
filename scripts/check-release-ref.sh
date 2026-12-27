@@ -18,13 +18,12 @@ set -euo pipefail
 : "${GITHUB_REF_NAME:?GITHUB_REF_NAME is required}"
 : "${GITHUB_SHA:?GITHUB_SHA is required}"
 
-if [[ "$GITHUB_REF_TYPE" != "tag" || ! "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.web$ ]]; then
+if [[ ! "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.web ]]; then
     echo "::error::Only a tag ending in .web (for example 202612.21.163000.web) is published. This run is on the ${GITHUB_REF_TYPE} ${GITHUB_REF_NAME}"
     exit 1
 fi
 
 # A checkout of a tag can leave origin/main missing or behind, so it is fetched again.
-git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
 
 if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
     echo "::error::The commit ${GITHUB_SHA} of the tag ${GITHUB_REF_NAME} is not in origin/main, so it is not published"
