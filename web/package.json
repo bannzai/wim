@@ -9,6 +9,6 @@
   },
   "devDependencies": {
     "@bytecodealliance/jco": "1.43.0",
-    "@playwright/test": "^1.65.2"
+    "@playwright/test": "^1.66.0"
   }
 }
